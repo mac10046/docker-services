@@ -1,0 +1,102 @@
+networks:
+  local-sls:
+    name: local-sls
+    driver: bridge
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: shared-postgres
+    restart: unless-stopped
+    profiles: [postgres, all]
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - shared-pg-data:/var/lib/postgresql/data
+    networks:
+      - local-sls
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mysql:
+    image: mysql:8.4
+    container_name: shared-mysql
+    restart: unless-stopped
+    profiles: [mysql, all]
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-mysql}
+    volumes:
+      - shared-mysql-data:/var/lib/mysql
+    networks:
+      - local-sls
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    container_name: shared-redis
+    restart: unless-stopped
+    profiles: [redis, all]
+    ports:
+      - "6379:6379"
+    volumes:
+      - shared-redis-data:/data
+    networks:
+      - local-sls
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: shared-qdrant
+    restart: unless-stopped
+    profiles: [qdrant, all]
+    ports:
+      - "6333:6333" # REST API
+      - "6334:6334" # gRPC
+    volumes:
+      - shared-qdrant-data:/qdrant/storage
+    networks:
+      - local-sls
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:6333/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis-http:
+    image: hiett/serverless-redis-http:latest
+    container_name: shared-redis-http
+    restart: unless-stopped
+    profiles: [redis, all]
+    ports:
+      - "8079:80"
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: ""
+      SRH_CONNECTION_STRING: redis://redis:6379
+    networks:
+      - local-sls
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  shared-pg-data:
+  shared-mysql-data:
+  shared-redis-data:
+  shared-qdrant-data:
