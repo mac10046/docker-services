@@ -158,38 +158,146 @@ docker exec -it shared-mysql mysql -uroot -p -e "CREATE DATABASE mydb;"
 
 ## Useful Commands
 
+### General
+
 ```bash
 # Check status of all running containers
 docker compose --profile all ps
 
-# View logs
-docker compose --profile all logs -f postgres
-docker compose --profile all logs -f mysql
-docker compose --profile all logs -f redis
-
-# PostgreSQL shell
-docker exec -it shared-postgres psql -U root
-
-# MySQL shell (use password from .env)
-docker exec -it shared-mysql mysql -uroot -p
-
-# Redis CLI
-docker exec -it shared-redis redis-cli
-
-# Qdrant health check
-curl http://localhost:6333/healthz
-
-# Qdrant collections list
-curl http://localhost:6333/collections
-
-# List PostgreSQL databases
-docker exec -it shared-postgres psql -U root -l
-
-# List MySQL databases
-docker exec -it shared-mysql mysql -uroot -p -e "SHOW DATABASES;"
-
 # Inspect the shared network
 docker network inspect local-sls
+```
+
+### Qdrant
+
+Qdrant has no interactive CLI shell like psql or redis-cli. You interact with it
+via its REST API (curl) or the Qdrant Web UI at http://localhost:6333/dashboard.
+
+```bash
+# Start Qdrant only
+docker compose --profile qdrant up -d
+
+# Start Qdrant + PostgreSQL together (each runs as a separate container)
+docker compose --profile qdrant --profile postgres up -d
+
+# Check which containers are running
+docker compose --profile qdrant --profile postgres ps
+
+# Stop Qdrant only (data preserved)
+docker compose --profile qdrant down
+
+# Stop Qdrant + PostgreSQL together
+docker compose --profile qdrant --profile postgres down
+
+# Stop Qdrant and DELETE its data
+docker compose --profile qdrant down -v
+
+# View Qdrant logs (live follow)
+docker compose --profile qdrant logs -f qdrant
+
+# Open a shell inside the Qdrant container (for debugging)
+docker exec -it shared-qdrant sh
+
+# Health check
+curl http://localhost:6333/healthz
+
+# List all collections
+curl http://localhost:6333/collections
+
+# Get info about a specific collection
+curl http://localhost:6333/collections/{collection_name}
+
+# Create a collection
+curl -X PUT http://localhost:6333/collections/{collection_name} \
+  -H "Content-Type: application/json" \
+  -d '{"vectors": {"size": 384, "distance": "Cosine"}}'
+
+# Delete a collection
+curl -X DELETE http://localhost:6333/collections/{collection_name}
+
+# Get cluster info
+curl http://localhost:6333/cluster
+```
+
+### PostgreSQL
+
+```bash
+# Start PostgreSQL only
+docker compose --profile postgres up -d
+
+# Stop PostgreSQL (data preserved)
+docker compose --profile postgres down
+
+# View logs
+docker compose --profile all logs -f postgres
+
+# PostgreSQL interactive shell
+docker exec -it shared-postgres psql -U root
+
+# List databases
+docker exec -it shared-postgres psql -U root -l
+
+# Create a database
+docker exec -it shared-postgres createdb -U root mydb
+```
+
+### MySQL
+
+```bash
+# Start MySQL only
+docker compose --profile mysql up -d
+
+# Stop MySQL (data preserved)
+docker compose --profile mysql down
+
+# View logs
+docker compose --profile all logs -f mysql
+
+# MySQL interactive shell (use password from .env)
+docker exec -it shared-mysql mysql -uroot -p
+
+# List databases
+docker exec -it shared-mysql mysql -uroot -p -e "SHOW DATABASES;"
+```
+
+### Redis
+
+```bash
+# Start Redis only (includes Redis HTTP)
+docker compose --profile redis up -d
+
+# Stop Redis (data preserved)
+docker compose --profile redis down
+
+# View logs
+docker compose --profile all logs -f redis
+
+# Redis interactive CLI
+docker exec -it shared-redis redis-cli
+```
+
+### Running Multiple Services Together
+
+Each service runs as its own container with its own CLI/interface.
+When you start multiple profiles, you get separate containers — not a merged one.
+
+```bash
+# Start Qdrant + PostgreSQL
+docker compose --profile qdrant --profile postgres up -d
+# -> shared-qdrant (curl / REST API)
+# -> shared-postgres (psql shell)
+
+# Start Qdrant + PostgreSQL + Redis
+docker compose --profile qdrant --profile postgres --profile redis up -d
+
+# Stop specific combo
+docker compose --profile qdrant --profile postgres down
+
+# Start everything
+docker compose --profile all up -d
+
+# Stop everything (data preserved)
+docker compose --profile all down
 ```
 
 ## Credentials

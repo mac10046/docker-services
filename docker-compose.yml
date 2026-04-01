@@ -61,7 +61,7 @@ services:
       retries: 5
 
   qdrant:
-    image: qdrant/qdrant:latest
+    image: qdrant/qdrant:v1.17.1
     container_name: shared-qdrant
     restart: unless-stopped
     profiles: [qdrant, all]
@@ -79,7 +79,7 @@ services:
       retries: 5
 
   redis-http:
-    image: hiett/serverless-redis-http:latest
+    image: hiett/serverless-redis-http:0.0.10
     container_name: shared-redis-http
     restart: unless-stopped
     profiles: [redis, all]
