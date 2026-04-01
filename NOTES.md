@@ -300,6 +300,50 @@ docker compose --profile all up -d
 docker compose --profile all down
 ```
 
+## One-Click Scripts
+
+Scripts are in `scripts/` with platform-specific subfolders:
+
+```
+scripts/
+├── linux/          # .sh files — chmod +x then run
+└── windows/        # .bat files — double-click from Explorer
+```
+
+**First-time setup on Linux/macOS:**
+```bash
+chmod +x scripts/linux/*.sh
+```
+
+| Script                         | What it does                       |
+|--------------------------------|------------------------------------|
+| `start-postgres`               | Start PostgreSQL                   |
+| `stop-postgres`                | Stop PostgreSQL                    |
+| `start-mysql`                  | Start MySQL                        |
+| `stop-mysql`                   | Stop MySQL                         |
+| `start-redis`                  | Start Redis + Redis HTTP           |
+| `stop-redis`                   | Stop Redis + Redis HTTP            |
+| `start-qdrant`                 | Start Qdrant                       |
+| `stop-qdrant`                  | Stop Qdrant                        |
+| `start-qdrant-postgres`        | Start Qdrant + PostgreSQL together |
+| `stop-qdrant-postgres`         | Stop Qdrant + PostgreSQL together  |
+| `start-all`                    | Start all services                 |
+| `stop-all`                     | Stop all services                  |
+| `status`                       | Show running containers            |
+
+**Usage:**
+```bash
+# Linux / macOS
+./scripts/linux/start-qdrant.sh
+./scripts/linux/start-qdrant-postgres.sh
+./scripts/linux/status.sh
+
+# Windows (double-click or from terminal)
+scripts\windows\start-qdrant.bat
+```
+
+All scripts auto-resolve to the project root, so they work from any location.
+
 ## Credentials
 
 Stored in `.env` — change them there if needed.
