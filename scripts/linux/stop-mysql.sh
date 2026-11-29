@@ -11,4 +11,4 @@ if ! docker info >/dev/null 2>&1; then
     echo ""
     exit 1
 fi
-docker compose --profile mysql down
+docker compose --profile mysql stop

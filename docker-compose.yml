@@ -25,20 +25,30 @@ services:
       retries: 5
 
   mysql:
-    image: mysql:8.4
+    image: mariadb:latest
     container_name: shared-mysql
     restart: unless-stopped
     profiles: [mysql, all]
     ports:
       - "3306:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-mysql}
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-mysql}
+      MARIADB_AUTO_UPGRADE: "1"
+    command:
+      - --innodb-buffer-pool-size=64M
+      - --innodb-log-buffer-size=4M
+      - --performance-schema=OFF
+      - --skip-log-bin
+      - --max-connections=50
+      - --table-open-cache=256
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
     volumes:
-      - shared-mysql-data:/var/lib/mysql
+      - shared-mariadb-data:/var/lib/mysql
     networks:
       - local-sls
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -73,7 +83,7 @@ services:
     networks:
       - local-sls
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:6333/healthz || exit 1"]
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/localhost/6333' || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -97,6 +107,6 @@ services:
 
 volumes:
   shared-pg-data:
-  shared-mysql-data:
+  shared-mariadb-data:
   shared-redis-data:
   shared-qdrant-data:

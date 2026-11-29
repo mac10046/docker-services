@@ -11,4 +11,4 @@ if ! docker info >/dev/null 2>&1; then
     echo ""
     exit 1
 fi
-docker compose --profile mysql up -d
+docker compose --profile mysql up -d --wait && echo "" && echo "MySQL (MariaDB) is ready on localhost:3306 (container: shared-mysql, user: root)"

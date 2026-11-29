@@ -44,7 +44,7 @@ docker compose --profile all down -v
 | Service       | Port | Container Name    | Profile    |
 |---------------|------|-------------------|------------|
 | PostgreSQL 17 | 5432 | shared-postgres   | `postgres` |
-| MySQL 8.4     | 3306 | shared-mysql      | `mysql`    |
+| MariaDB (latest, MySQL-compatible) | 3306 | shared-mysql      | `mysql`    |
 | Redis 7       | 6379 | shared-redis      | `redis`    |
 | Redis HTTP    | 8079 | shared-redis-http | `redis`    |
 | Qdrant        | 6333 (REST), 6334 (gRPC) | shared-qdrant | `qdrant` |
@@ -102,9 +102,9 @@ shared-qdrant:6334            # Qdrant gRPC
 docker exec -it shared-postgres createdb -U root mydb
 ```
 
-### MySQL
+### MySQL (MariaDB)
 ```bash
-docker exec -it shared-mysql mysql -uroot -p -e "CREATE DATABASE mydb;"
+docker exec -it shared-mysql mariadb -uroot -p -e "CREATE DATABASE mydb;"
 ```
 
 ## Per-Project Setup
@@ -241,23 +241,23 @@ docker exec -it shared-postgres psql -U root -l
 docker exec -it shared-postgres createdb -U root mydb
 ```
 
-### MySQL
+### MySQL (MariaDB)
 
 ```bash
-# Start MySQL only
+# Start MySQL (MariaDB) only
 docker compose --profile mysql up -d
 
-# Stop MySQL (data preserved)
-docker compose --profile mysql down
+# Stop MySQL (MariaDB) fast (container and data preserved)
+docker compose --profile mysql stop
 
 # View logs
 docker compose --profile all logs -f mysql
 
-# MySQL interactive shell (use password from .env)
-docker exec -it shared-mysql mysql -uroot -p
+# MariaDB/MySQL interactive shell (use password from .env)
+docker exec -it shared-mysql mariadb -uroot -p
 
 # List databases
-docker exec -it shared-mysql mysql -uroot -p -e "SHOW DATABASES;"
+docker exec -it shared-mysql mariadb -uroot -p -e "SHOW DATABASES;"
 ```
 
 ### Redis

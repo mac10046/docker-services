@@ -1,6 +1,6 @@
 @echo off
 cd /d "%~dp0..\.."
-docker info >/dev/null 2>&1 || (
+docker info >nul 2>&1 || (
     echo.
     echo Docker is not running. Start it using one of the commands below:
     echo.
@@ -9,8 +9,8 @@ docker info >/dev/null 2>&1 || (
     echo   Linux:      sudo systemctl start docker
     echo   macOS:      open -a Docker
     echo.
-    pause
+    if /i not "%~1"=="--no-pause" pause
     exit /b 1
 )
-docker compose --profile mysql down
-pause
+docker compose --profile mysql stop
+if /i not "%~1"=="--no-pause" pause
